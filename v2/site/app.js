@@ -642,7 +642,105 @@ window.addEventListener("appinstalled", () => {
   trackStoreEvent("install_confirmed", "app");
 });
 
+function isIOSDevice() {
+  return /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+}
+
+function isSafariOnIOS() {
+  const ua = navigator.userAgent;
+  return /Safari/i.test(ua) &&
+    !/(CriOS|FxiOS|EdgiOS|OPiOS|DuckDuckGo|GSA|FBAN|FBAV|Instagram|Line|MicroMessenger)/i.test(ua);
+}
+
+function showIOSInstallGuide() {
+  let dialog = document.querySelector("#ios-install-guide");
+  if (!dialog) {
+    dialog = document.createElement("dialog");
+    dialog.id = "ios-install-guide";
+    dialog.setAttribute("aria-labelledby", "ios-install-title");
+    dialog.innerHTML = `
+      <style>
+        #ios-install-guide { width: min(92vw, 430px); max-width: 430px; max-height: 88vh; overflow: auto; padding: 0; border: 0; border-radius: 22px; color: #123b73; box-shadow: 0 20px 60px rgba(0,25,65,.28); font-family: inherit; }
+        #ios-install-guide::backdrop { background: rgba(5,22,48,.62); }
+        #ios-install-guide .ios-guide-content { padding: 24px 21px 20px; }
+        #ios-install-guide h2 { margin: 0 34px 9px 0; color: #123b73; font-size: 1.28rem; line-height: 1.25; }
+        #ios-install-guide p { margin: 0 0 15px; line-height: 1.5; color: #385675; font-size: .96rem; }
+        #ios-install-guide ol { display: grid; gap: 12px; margin: 16px 0 18px; padding: 0; list-style: none; }
+        #ios-install-guide li { display: grid; grid-template-columns: 34px 1fr; gap: 10px; align-items: start; line-height: 1.45; font-size: .94rem; }
+        #ios-install-guide .ios-step { display: grid; width: 30px; height: 30px; place-items: center; border-radius: 50%; background: #e8f2ff; color: #123b73; font-weight: 800; }
+        #ios-install-guide .ios-guide-close { position: absolute; top: 13px; right: 14px; width: 34px; height: 34px; border: 0; border-radius: 50%; background: #eef4fb; color: #123b73; font-size: 1.35rem; cursor: pointer; }
+        #ios-install-guide .ios-guide-action { display: block; width: 100%; min-height: 46px; margin-top: 10px; padding: 11px 15px; border: 0; border-radius: 999px; background: #123b73; color: white; font: inherit; font-weight: 750; cursor: pointer; }
+        #ios-install-guide .ios-guide-secondary { background: #edf4fc; color: #123b73; }
+        #ios-install-guide .ios-guide-note { margin-top: 13px; font-size: .82rem; color: #61758b; }
+      </style>
+      <div class="ios-guide-content">
+        <button class="ios-guide-close" type="button" aria-label="Fechar">×</button>
+        <h2 id="ios-install-title">Instale a Loja do Novinho no iPhone</h2>
+        <p id="ios-install-intro"></p>
+        <ol id="ios-install-steps">
+          <li><span class="ios-step">1</span><span>Toque em <strong>Compartilhar</strong> — o ícone de um quadrado com uma seta para cima.</span></li>
+          <li><span class="ios-step">2</span><span>Na lista de opções, toque em <strong>Adicionar à Tela de Início</strong>. Se necessário, role a lista para baixo.</span></li>
+          <li><span class="ios-step">3</span><span>Confirme tocando em <strong>Adicionar</strong>, no canto superior.</span></li>
+        </ol>
+        <p class="ios-guide-note">O ícone da Loja do Novinho ficará na tela inicial do iPhone, como um aplicativo.</p>
+        <button class="ios-guide-action" id="ios-guide-done" type="button">Entendi</button>
+        <button class="ios-guide-action ios-guide-secondary" id="ios-guide-copy" type="button" hidden>Copiar endereço da loja</button>
+      </div>`;
+    document.body.appendChild(dialog);
+    dialog.querySelector(".ios-guide-close").addEventListener("click", () => dialog.close());
+    dialog.querySelector("#ios-guide-done").addEventListener("click", () => dialog.close());
+    dialog.addEventListener("click", event => {
+      if (event.target === dialog) dialog.close();
+    });
+    dialog.querySelector("#ios-guide-copy").addEventListener("click", async event => {
+      const button = event.currentTarget;
+      const address = window.location.href;
+      try {
+        await navigator.clipboard.writeText(address);
+      } catch (_) {
+        const field = document.createElement("textarea");
+        field.value = address;
+        field.setAttribute("readonly", "");
+        field.style.position = "fixed";
+        field.style.opacity = "0";
+        document.body.appendChild(field);
+        field.select();
+        try { document.execCommand("copy"); } catch (_) {}
+        field.remove();
+      }
+      button.textContent = "Endereço copiado! Abra o Safari e cole o link.";
+    });
+  }
+
+  const usingSafari = isSafariOnIOS();
+  const intro = dialog.querySelector("#ios-install-intro");
+  const steps = dialog.querySelector("#ios-install-steps");
+  const copyButton = dialog.querySelector("#ios-guide-copy");
+  const doneButton = dialog.querySelector("#ios-guide-done");
+
+  if (usingSafari) {
+    intro.textContent = "Você já está no Safari. Siga estes três passos para colocar a loja na tela inicial:";
+    steps.hidden = false;
+    copyButton.hidden = true;
+    doneButton.textContent = "Entendi";
+  } else {
+    intro.textContent = "Para instalar no iPhone, primeiro abra este mesmo endereço no Safari. Toque abaixo para copiar o link e depois cole-o na barra de endereço do Safari:";
+    steps.hidden = true;
+    copyButton.hidden = false;
+    copyButton.textContent = "Copiar endereço da loja";
+    doneButton.textContent = "Fechar";
+  }
+
+  if (typeof dialog.showModal === "function") dialog.showModal();
+  else dialog.setAttribute("open", "");
+}
+
 installButton.addEventListener("click", async () => {
+  if (isIOSDevice()) {
+    showIOSInstallGuide();
+    return;
+  }
   if (!deferredInstallPrompt) {
     resultCount.textContent = "Para instalar, abra o menu do navegador e escolha “Adicionar à tela inicial” ou “Instalar aplicativo”.";
     return;
