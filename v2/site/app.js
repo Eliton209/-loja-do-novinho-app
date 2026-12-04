@@ -60,10 +60,8 @@ function trackStoreEvent(eventType, source = METRICS_SOURCE, details = {}) {
   }).catch(() => {});
 }
 
-trackStoreEvent("store_open");
-if (window.matchMedia?.("(display-mode: standalone)").matches || navigator.standalone === true) {
-  trackStoreEvent("store_open", "app");
-}
+const isStandaloneApp = window.matchMedia?.("(display-mode: standalone)").matches || navigator.standalone === true;
+trackStoreEvent("store_open", isStandaloneApp ? "app" : METRICS_SOURCE);
 document.addEventListener("click", event => {
   const productCard = event.target.closest(".product-card-clickable");
   const link = event.target.closest("a");
