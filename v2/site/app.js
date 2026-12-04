@@ -43,7 +43,7 @@ function getMetricsDeviceToken() {
   }
 }
 
-function trackStoreEvent(eventType, source = METRICS_SOURCE) {
+function trackStoreEvent(eventType, source = METRICS_SOURCE, details = {}) {
   const deviceToken = getMetricsDeviceToken();
   if (!deviceToken) return;
   fetch(METRICS_ENDPOINT, {
@@ -53,7 +53,8 @@ function trackStoreEvent(eventType, source = METRICS_SOURCE) {
       event_type: eventType,
       source,
       device_token: deviceToken,
-      path: location.pathname + location.hash
+      path: location.pathname + location.hash,
+      ...details
     }),
     keepalive: true
   }).catch(() => {});
@@ -72,7 +73,12 @@ document.addEventListener("click", event => {
     if (destination.origin === location.origin) return;
     if (destination.hostname === "chat.whatsapp.com" || destination.hostname.endsWith("whatsapp.com")) return;
   }
-  if (productCard || (link && (link.rel.includes("sponsored") || link.classList.contains("buy") || link.classList.contains("platform-niche")))) {
+  if (productCard) {
+    trackStoreEvent("product_open", METRICS_SOURCE, {
+      niche: productCard.dataset.niche || activeCategory || "",
+      product: productCard.dataset.productName || productCard.querySelector("h3")?.textContent || ""
+    });
+  } else if (link && (link.rel.includes("sponsored") || link.classList.contains("buy") || link.classList.contains("platform-niche"))) {
     trackStoreEvent("enter_store_click");
   }
 });
@@ -306,6 +312,8 @@ function renderProducts() {
   for (const product of visible) {
     const card = document.createElement("article");
     card.className = "product-card";
+    card.dataset.productName = String(product.title || "Produto").slice(0, 180);
+    card.dataset.niche = String(product.category || activeCategory || "").slice(0, 120);
 
     const imageUrl = safeHttpsUrl(product.imageUrl);
     if (imageUrl) {
@@ -405,6 +413,8 @@ function renderCuradoria() {
   for (const product of featured) {
     const card = document.createElement("article");
     card.className = "product-card";
+    card.dataset.productName = String(product.title || "Produto").slice(0, 180);
+    card.dataset.niche = String(product.category || "").slice(0, 120);
 
     const imageUrl = safeHttpsUrl(product.imageUrl);
     if (imageUrl) {
@@ -488,6 +498,7 @@ function setActiveCategory(category) {
   registerCategoryHistory();
   document.body.classList.remove("returned-to-categories");
   activeCategory = category;
+  trackStoreEvent("niche_open", METRICS_SOURCE, { niche: category });
   activeSearch = "";
   activeQuickFilter = "";
   const quickButton = document.querySelector("#quick-phones-filter");
