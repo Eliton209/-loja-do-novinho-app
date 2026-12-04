@@ -72,7 +72,7 @@ document.addEventListener("click", event => {
     if (destination.hostname === "chat.whatsapp.com" || destination.hostname.endsWith("whatsapp.com")) return;
   }
   if (productCard) {
-    trackStoreEvent("product_open", METRICS_SOURCE, {
+    trackStoreEvent("product_open", isStandaloneApp ? "app" : METRICS_SOURCE, {
       niche: productCard.dataset.niche || activeCategory || "",
       product: productCard.dataset.productName || productCard.querySelector("h3")?.textContent || ""
     });
@@ -496,7 +496,7 @@ function setActiveCategory(category) {
   registerCategoryHistory();
   document.body.classList.remove("returned-to-categories");
   activeCategory = category;
-  trackStoreEvent("niche_open", METRICS_SOURCE, { niche: category });
+  trackStoreEvent("niche_open", isStandaloneApp ? "app" : METRICS_SOURCE, { niche: category });
   activeSearch = "";
   activeQuickFilter = "";
   const quickButton = document.querySelector("#quick-phones-filter");
