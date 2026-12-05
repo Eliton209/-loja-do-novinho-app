@@ -817,6 +817,16 @@ import("./catalog.js")
     catalogReady = true;
     renderProducts();
     renderCuradoria();
+
+    // Link compartilhável: abre a vitrine diretamente na curadoria atual.
+    if (location.hash === "#mais-vendidos") {
+      const curatedSection = document.querySelector("#curadoria-mercado-livre");
+      if (curatedSection && !curatedSection.hidden) {
+        requestAnimationFrame(() => {
+          curatedSection.scrollIntoView({ behavior: "instant", block: "start" });
+        });
+      }
+    }
   })
   .catch(error => {
     catalogReady = true;
