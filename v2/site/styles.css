@@ -891,3 +891,30 @@ iframe[src*="vercel.live"] {
   font-weight: 800;
   letter-spacing: .06em;
 }
+
+
+/* Referências de vendas e avaliações da curadoria seletiva */
+.curated-proof {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 9px 0 2px;
+}
+.curated-sales-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 9px;
+  border-radius: 999px;
+  background: #e8f4ec;
+  color: #17643a;
+  font-size: 12px;
+  line-height: 1.2;
+  font-weight: 800;
+}
+.curated-rating {
+  color: #8a5a08;
+  font-size: 12px;
+  line-height: 1.2;
+  font-weight: 800;
+}
