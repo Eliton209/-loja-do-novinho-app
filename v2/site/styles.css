@@ -918,3 +918,7 @@ iframe[src*="vercel.live"] {
   line-height: 1.2;
   font-weight: 800;
 }
+
+
+/* Link compartilhável: permite ao navegador abrir diretamente na curadoria antes do catálogo terminar de carregar. */
+#curadoria-mercado-livre:target { display: block !important; scroll-margin-top: 0; }
