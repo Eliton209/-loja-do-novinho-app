@@ -340,6 +340,17 @@ function renderProducts() {
 
     body.append(platform, title);
 
+    const proof = document.createElement("div");
+    proof.className = "curated-proof";
+    const salesBadge = document.createElement("span");
+    salesBadge.className = "curated-sales-badge";
+    salesBadge.textContent = reference.sales;
+    const rating = document.createElement("span");
+    rating.className = "curated-rating";
+    rating.textContent = "★ " + reference.rating;
+    proof.append(salesBadge, rating);
+    body.append(proof);
+
     const numericPrice = getProductPrice(product);
     const price = Number.isFinite(numericPrice)
       ? numericPrice.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })
@@ -375,27 +386,34 @@ function renderProducts() {
 }
 
 
-function getCheapestProductsPerCategory(items, limit = 6) {
-  const groups = new Map();
-  for (const product of items) {
-    const category = String(product.category || "").trim();
-    const price = getProductPrice(product);
-    if (!category || !Number.isFinite(price)) continue;
-    const key = normalize(category);
-    if (!key) continue;
-    if (!groups.has(key)) groups.set(key, []);
-    groups.get(key).push({ product, price });
-  }
+// Referências verificadas nas páginas públicas dos anúncios do Mercado Livre em 05/12/2026.
+// Curadoria seletiva: no máximo dois produtos por categoria, sem números estimados.
+const CURATED_BEST_SELLERS = [
+  { url: "https://meli.la/1DPW2jL", sales: "Mais de 100 mil vendidos", rating: "4,8/5" },
+  { url: "https://meli.la/2r75ps6", sales: "Mais de 100 mil vendidos", rating: "4,9/5" },
+  { url: "https://meli.la/1x7LCKa", sales: "Mais de 50 mil vendidos", rating: "4,9/5" },
+  { url: "https://meli.la/13cUePV", sales: "Mais de 50 mil vendidos", rating: "4,6/5" },
+  { url: "https://meli.la/1c5v6az", sales: "Mais de 10 mil vendidos", rating: "4,9/5" },
+  { url: "https://meli.la/1ahqofW", sales: "Mais de 10 mil vendidos", rating: "4,8/5" },
+  { url: "https://meli.la/1Y4sFrP", sales: "Mais de 10 mil vendidos", rating: "4,9/5" },
+  { url: "https://meli.la/1Bwg62w", sales: "Mais de 10 mil vendidos", rating: "4,9/5" },
+  { url: "https://meli.la/2QD1JLY", sales: "Mais de 10 mil vendidos", rating: "4,9/5" },
+  { url: "https://meli.la/2J5UMA9", sales: "Mais de 10 mil vendidos", rating: "4,5/5" },
+  { url: "https://meli.la/32JJ6dr", sales: "Mais de 10 mil vendidos", rating: "4,8/5" }
+];
 
-  const selected = [];
-  for (const group of groups.values()) {
-    group.sort((a, b) => a.price - b.price);
-    // Até seis por categoria: se houver menos, todos os produtos com preço válido entram.
-    selected.push(...group.slice(0, limit));
-  }
-  return selected
-    .sort((a, b) => a.price - b.price)
-    .map(item => item.product);
+function getBestSellingCuratedProducts(items) {
+  const byAffiliateUrl = new Map(
+    items
+      .filter(product => normalize(product.platform).includes("mercado livre"))
+      .map(product => [safeHttpsUrl(product.affiliateUrl), product])
+  );
+  return CURATED_BEST_SELLERS
+    .map(reference => {
+      const product = byAffiliateUrl.get(reference.url);
+      return product ? { product, reference } : null;
+    })
+    .filter(Boolean);
 }
 
 function renderCuradoria() {
@@ -403,12 +421,12 @@ function renderCuradoria() {
   const grid = document.querySelector("#curated-grid");
   if (!section || !grid) return;
 
-  const featured = getCheapestProductsPerCategory(products, 6);
+  const featured = getBestSellingCuratedProducts(products);
   section.hidden = !catalogReady || featured.length === 0;
   grid.replaceChildren();
   if (!catalogReady || !featured.length) return;
 
-  for (const product of featured) {
+  for (const { product, reference } of featured) {
     const card = document.createElement("article");
     card.className = "product-card";
     card.dataset.productName = String(product.title || "Produto").slice(0, 180);
