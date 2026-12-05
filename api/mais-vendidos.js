@@ -10,8 +10,15 @@ function esc(value) {
   return String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 }
 
+function httpsSource(source) {
+  const url = new URL(String(source || FALLBACK_IMAGE), SITE);
+  url.protocol = "https:";
+  return url.href;
+}
+
 function optimizedImageUrl(source) {
-  return "https://wsrv.nl/?url=" + encodeURIComponent(source) + "&output=jpg&w=1200&h=630&fit=cover&q=70";
+  const secureSource = httpsSource(source);
+  return "https://wsrv.nl/?url=" + encodeURIComponent(secureSource) + "&output=jpg&w=1200&h=630&fit=contain&bg=white&q=70";
 }
 
 export default async function handler(req, res) {
