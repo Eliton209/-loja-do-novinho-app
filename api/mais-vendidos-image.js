@@ -1,25 +1,52 @@
+import React from "react";
+import { ImageResponse } from "@vercel/og";
 import { loadCuration, formatPrice } from "./_lib/mais-vendidos.js";
 
-function esc(value) {
-  return String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&apos;"}[ch]));
-}
+const h = React.createElement;
+
 export default async function handler(req, res) {
   try {
     const items = (await loadCuration()).slice(0, 4);
-    const cards = items.map((item, index) => {
-      const p = item.product;
-      const x = 34 + index * 292;
-      const image = p.imageUrl
-        ? `<image href="${esc(p.imageUrl)}" x="${x+12}" y="174" width="260" height="210" preserveAspectRatio="xMidYMid meet"/>`
-        : `<text x="${x+142}" y="280" text-anchor="middle" font-size="46">🛍️</text>`;
-      return `<rect x="${x}" y="150" width="280" height="390" rx="18" fill="#ffffff"/><clipPath id="clip${index}"><rect x="${x+12}" y="162" width="256" height="230" rx="12"/></clipPath><g clip-path="url(#clip${index})">${image}</g><text x="${x+16}" y="425" font-family="Arial,sans-serif" font-size="17" font-weight="700" fill="#17233b">${esc(p.title).slice(0,44)}${String(p.title).length>44?"…":""}</text><text x="${x+16}" y="466" font-family="Arial,sans-serif" font-size="24" font-weight="700" fill="#d97706">${esc(formatPrice(p))}</text><text x="${x+16}" y="505" font-family="Arial,sans-serif" font-size="17" fill="#334155">${esc(item.salesLabel)} vendidos</text>`;
-    }).join("");
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="630" viewBox="0 0 1200 630"><rect width="1200" height="630" fill="#f4f6fa"/><rect width="1200" height="126" fill="#17233b"/><text x="40" y="58" font-family="Arial,sans-serif" font-size="30" font-weight="700" fill="#ffffff">LOJA DO NOVINHO</text><text x="40" y="98" font-family="Arial,sans-serif" font-size="22" fill="#fbbf24">MAIS VENDIDOS • ACHADINHOS QUE JÁ CONQUISTARAM CLIENTES</text>${cards || '<text x="600" y="330" text-anchor="middle" font-family="Arial,sans-serif" font-size="28" fill="#17233b">Confira a curadoria Mais Vendidos</text>'}<text x="40" y="600" font-family="Arial,sans-serif" font-size="16" fill="#64748b">Produtos selecionados na vitrine • Consulte disponibilidade e preço no parceiro</text></svg>`;
-    res.setHeader("Content-Type", "image/svg+xml; charset=utf-8");
+    const cards = items.map(({ product, salesLabel }, index) =>
+      h("div", {
+        key: String(index),
+        style: {
+          width: "266px", height: "430px", background: "#ffffff", borderRadius: "18px",
+          padding: "14px", display: "flex", flexDirection: "column", boxSizing: "border-box",
+          border: "1px solid #e2e8f0"
+        }
+      },
+        product.imageUrl
+          ? h("img", { src: product.imageUrl, width: 236, height: 205, style: { objectFit: "contain", borderRadius: "12px", background: "#f8fafc" } })
+          : h("div", { style: { width: "236px", height: "205px", background: "#f1f5f9", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 52 } }, "🛍️"),
+        h("div", { style: { marginTop: "12px", fontSize: 18, lineHeight: 1.25, fontWeight: 700, color: "#17233b", height: "48px", overflow: "hidden" } }, String(product.title || "Produto").slice(0, 65)),
+        h("div", { style: { marginTop: "10px", fontSize: 26, fontWeight: 800, color: "#c87908" } }, formatPrice(product)),
+        h("div", { style: { marginTop: "8px", fontSize: 17, color: "#334155", fontWeight: 700 } }, String(salesLabel || "") + " vendidos")
+      )
+    );
+
+    const element = h("div", {
+      style: {
+        width: "1200px", height: "630px", display: "flex", flexDirection: "column",
+        background: "#f3f5f8", padding: "24px 28px", fontFamily: "Arial, sans-serif"
+      }
+    },
+      h("div", { style: { display: "flex", flexDirection: "column", height: "104px", justifyContent: "center" } },
+        h("div", { style: { fontSize: 31, fontWeight: 800, color: "#17233b" } }, "LOJA DO NOVINHO"),
+        h("div", { style: { fontSize: 19, fontWeight: 700, color: "#bd790c", marginTop: "5px" } }, "MAIS VENDIDOS • ACHADINHOS QUE JÁ CONQUISTARAM CLIENTES")
+      ),
+      h("div", { style: { display: "flex", gap: "16px", height: "438px", alignItems: "center" } },
+        ...(cards.length ? cards : [h("div", { style: { display: "flex", fontSize: 28, color: "#17233b", padding: "40px" } }, "Confira a curadoria Mais Vendidos na Loja do Novinho")])
+      ),
+      h("div", { style: { display: "flex", height: "30px", alignItems: "end", fontSize: 14, color: "#64748b" } }, "Produtos da vitrine • Consulte disponibilidade e preço no parceiro")
+    );
+
+    const image = new ImageResponse(element, { width: 1200, height: 630 });
+    res.setHeader("Content-Type", "image/png");
     res.setHeader("Cache-Control", "public, max-age=300, s-maxage=300");
-    res.status(200).send(svg);
+    return res.status(200).send(Buffer.from(await image.arrayBuffer()));
   } catch (error) {
-    res.setHeader("Content-Type", "image/svg+xml; charset=utf-8");
-    res.status(500).send('<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630"><rect width="1200" height="630" fill="#17233b"/><text x="60" y="150" fill="white" font-size="42">Loja do Novinho • Mais Vendidos</text></svg>');
+    console.error("Falha ao gerar prévia Mais Vendidos:", error);
+    return res.status(500).json({ error: "Não foi possível gerar a imagem da curadoria." });
   }
 }
