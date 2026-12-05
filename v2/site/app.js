@@ -403,18 +403,51 @@ const CURATED_BEST_SELLERS = [
   { url: "https://meli.la/32JJ6dr", sales: "Mais de 10 mil vendidos", rating: "4,8/5" }
 ];
 
+function parseSalesCount(value) {
+  const raw = String(value ?? "").trim().toLowerCase();
+  if (!raw) return 0;
+  const normalized = raw.replace(/,/g, ".");
+  const withUnit = normalized.match(/(\d+(?:\.\d+)?)\s*(milh(?:ão|ao|ões|oes)|mil|k)\b/i);
+  if (withUnit) {
+    const amount = Number(withUnit[1]);
+    const unit = withUnit[2].toLowerCase();
+    return Math.round(amount * (unit.startsWith("milh") ? 1000000 : 1000));
+  }
+  const digits = raw.match(/\d[\d.,]*/);
+  if (!digits) return 0;
+  const valueText = digits[0];
+  const count = valueText.includes(",")
+    ? Number(valueText.replace(/\./g, "").replace(",", "."))
+    : Number(valueText.replace(/[.,]/g, ""));
+  return Number.isFinite(count) ? Math.round(count) : 0;
+}
+
 function getBestSellingCuratedProducts(items) {
-  const byAffiliateUrl = new Map(
-    items
-      .filter(product => normalize(product.platform).includes("mercado livre"))
-      .map(product => [safeHttpsUrl(product.affiliateUrl), product])
-  );
-  return CURATED_BEST_SELLERS
-    .map(reference => {
-      const product = byAffiliateUrl.get(reference.url);
-      return product ? { product, reference } : null;
+  const fallbackByUrl = new Map(CURATED_BEST_SELLERS.map(reference => [reference.url, reference]));
+  const eligible = items
+    .filter(product => normalize(product.platform).includes("mercado livre"))
+    .map(product => {
+      const url = safeHttpsUrl(product.affiliateUrl);
+      const reference = fallbackByUrl.get(url) || {};
+      const salesLabel = product.salesLabel || reference.sales || "";
+      const salesCount = parseSalesCount(salesLabel);
+      return { product, reference, salesLabel, salesCount };
     })
-    .filter(Boolean);
+    .filter(item => item.salesCount >= 10000)
+    .sort((a, b) => b.salesCount - a.salesCount);
+
+  // Mantém no máximo dois destaques por categoria e deixa os maiores
+  // números de vendas ocuparem as vagas automaticamente.
+  const categoryCounts = new Map();
+  const selected = [];
+  for (const item of eligible) {
+    const category = normalize(item.product.category) || "outros";
+    const count = categoryCounts.get(category) || 0;
+    if (count >= 2) continue;
+    categoryCounts.set(category, count + 1);
+    selected.push(item);
+  }
+  return selected;
 }
 
 function renderCuradoria() {
@@ -456,6 +489,16 @@ function renderCuradoria() {
     const title = document.createElement("h3");
     title.textContent = String(product.title || "Produto");
     body.append(platform, title);
+    const salesLabel = product.salesLabel || reference.sales || "";
+    if (salesLabel) {
+      const proof = document.createElement("div");
+      proof.className = "curated-proof";
+      const salesBadge = document.createElement("span");
+      salesBadge.className = "curated-sales-badge";
+      salesBadge.textContent = salesLabel;
+      proof.append(salesBadge);
+      body.append(proof);
+    }
 
     const numericPrice = getProductPrice(product);
     const price = Number.isFinite(numericPrice)
