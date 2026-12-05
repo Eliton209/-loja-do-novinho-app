@@ -12,16 +12,16 @@ function escapeHtml(value) {
 }
 
 function replaceOpenGraphTag(html, property, value) {
-  const pattern = new RegExp(`<meta\\\\b(?=[^>]*\\\\bproperty="${property}")[^>]*>`, "i");
+  const pattern = new RegExp('<meta\\b(?=[^>]*\\bproperty="' + property + '")[^>]*>', "i");
   const replacement = '<meta property="' + property + '" content="' + escapeHtml(value) + '">';
   if (pattern.test(html)) return html.replace(pattern, replacement);
-  return html.replace(/<\\/head>/i, replacement + "\\n</head>");
+  return html.replace(/<\/head>/i, replacement + "\n</head>");
 }
 
 export default function handler(req, res) {
   try {
     let html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
-    html = html.replace(/<title\\b[^>]*>[\\s\\S]*?<\\/title>/i, "<title>" + escapeHtml(TITLE) + "</title>");
+    html = html.replace(/<title\b[^>]*>[\s\S]*?<\/title>/i, "<title>" + escapeHtml(TITLE) + "</title>");
     html = replaceOpenGraphTag(html, "og:title", TITLE);
     html = replaceOpenGraphTag(html, "og:description", DESCRIPTION);
     html = replaceOpenGraphTag(html, "og:image", IMAGE_URL);
