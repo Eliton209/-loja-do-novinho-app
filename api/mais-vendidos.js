@@ -1,4 +1,4 @@
-import { loadCuration } from "./_lib/mais-vendidos.js";
+import { loadCuration, formatPrice } from "./_lib/mais-vendidos.js";
 
 const SITE = "https://lojadonovinho.com.br";
 const CRAWLERS = /WhatsApp|facebookexternalhit|Facebot|Twitterbot|LinkedInBot|TelegramBot|Slackbot|Discordbot|Pinterest|Googlebot|bingbot|bot|crawler|spider/i;
@@ -16,15 +16,27 @@ export default async function handler(req, res) {
     return res.end();
   }
 
+  let title = "Mais Vendidos | Loja do Novinho";
   let description = "Veja os produtos mais vendidos selecionados pela Loja do Novinho, com fotos, preços e quantidade de vendas.";
+  let image = SITE + "/assets/og-mais-vendidos.png";
   try {
     const featured = await loadCuration();
-    if (featured.length) description = "Confira " + featured.length + " achadinhos entre os mais vendidos do Mercado Livre, com preços e quantidade de vendas.";
-  } catch (_) {}
+    if (featured.length) {
+      const first = featured[0];
+      title = String(first.product.title || title).slice(0, 180) + " | Mais Vendidos";
+      description = featured.slice(0, 4).map(item =>
+        String(item.product.title || "Produto").slice(0, 70) + " — " +
+        formatPrice(item.product) + " — " + String(item.salesLabel || "") + " vendidos"
+      ).join(" • ").slice(0, 450);
+      // Use a foto original do catálogo Wix como imagem OG. Assim a rede social
+      // recebe um arquivo de imagem já hospedado, sem depender de montar SVG/PNG.
+      if (first.product.imageUrl) image = first.product.imageUrl;
+    }
+  } catch (error) {
+    console.error("Falha ao carregar curadoria para prévia social:", error);
+  }
 
-  const image = SITE + "/api/mais-vendidos-image?v=2";
-  const title = "Mais Vendidos | Loja do Novinho";
-  const html = `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><meta name="description" content="${esc(description)}"><link rel="canonical" href="${SITE}/#curadoria-mercado-livre"><meta property="og:type" content="website"><meta property="og:locale" content="pt_BR"><meta property="og:site_name" content="Loja do Novinho"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${SITE}/mais-vendidos"><meta property="og:image" content="${image}"><meta property="og:image:secure_url" content="${image}"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(description)}"><meta name="twitter:image" content="${image}"><meta http-equiv="refresh" content="0;url=${SITE}/#curadoria-mercado-livre"></head><body><p>Abrindo a curadoria Mais Vendidos da <a href="${SITE}/#mais-vendidos">Loja do Novinho</a>…</p></body></html>`;
+  const html = `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><meta name="description" content="${esc(description)}"><link rel="canonical" href="${SITE}/#curadoria-mercado-livre"><meta property="og:type" content="website"><meta property="og:locale" content="pt_BR"><meta property="og:site_name" content="Loja do Novinho"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${SITE}/mais-vendidos"><meta property="og:image" content="${esc(image)}"><meta property="og:image:secure_url" content="${esc(image)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(description)}"><meta name="twitter:image" content="${esc(image)}"><meta http-equiv="refresh" content="0;url=${SITE}/#curadoria-mercado-livre"></head><body><p>Abrindo a curadoria Mais Vendidos da <a href="${SITE}/#curadoria-mercado-livre">Loja do Novinho</a>…</p></body></html>`;
   res.setHeader("Content-Type", "text/html; charset=utf-8");
   res.setHeader("Cache-Control", "public, max-age=300, s-maxage=300");
   res.status(200).send(html);
