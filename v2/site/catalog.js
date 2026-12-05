@@ -123,7 +123,8 @@ export async function loadPublishedProducts() {
         platform: data.platform || "",
         price: data.price || "",
         imageUrl: data.imageUrl || "",
-        affiliateUrl: data.affiliateUrl || ""
+        affiliateUrl: data.affiliateUrl || "",
+        salesLabel: data.salesLabel || ""
       });
     }
 
