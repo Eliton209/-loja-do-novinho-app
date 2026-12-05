@@ -1,0 +1,5 @@
+{
+  "rewrites": [
+    { "source": "/mais-vendidos", "destination": "/api/mais-vendidos" }
+  ]
+}
