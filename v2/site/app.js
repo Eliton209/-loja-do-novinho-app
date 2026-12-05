@@ -340,16 +340,15 @@ function renderProducts() {
 
     body.append(platform, title);
 
-    const proof = document.createElement("div");
-    proof.className = "curated-proof";
-    const salesBadge = document.createElement("span");
-    salesBadge.className = "curated-sales-badge";
-    salesBadge.textContent = reference.sales;
-    const rating = document.createElement("span");
-    rating.className = "curated-rating";
-    rating.textContent = "★ " + reference.rating;
-    proof.append(salesBadge, rating);
-    body.append(proof);
+    if (product.salesLabel) {
+      const proof = document.createElement("div");
+      proof.className = "curated-proof";
+      const salesBadge = document.createElement("span");
+      salesBadge.className = "curated-sales-badge";
+      salesBadge.textContent = product.salesLabel;
+      proof.append(salesBadge);
+      body.append(proof);
+    }
 
     const numericPrice = getProductPrice(product);
     const price = Number.isFinite(numericPrice)
