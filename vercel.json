@@ -4,16 +4,5 @@
       "source": "/mais-vendidos",
       "destination": "/api/mais-vendidos"
     }
-  ],
-  "headers": [
-    {
-      "source": "/api/mais-vendidos-image",
-      "headers": [
-        {
-          "key": "Content-Type",
-          "value": "image/png"
-        }
-      ]
-    }
   ]
 }
