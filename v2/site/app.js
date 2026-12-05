@@ -340,8 +340,7 @@ function renderProducts() {
 
     body.append(platform, title);
 
-    const salesLabel = product.salesLabel ||
-      CURATED_BEST_SELLERS.find(reference => safeHttpsUrl(product.affiliateUrl) === reference.url)?.sales || "";
+    const salesLabel = product.salesLabel || "";
     if (salesLabel) {
       const proof = document.createElement("div");
       proof.className = "curated-proof";
@@ -387,21 +386,7 @@ function renderProducts() {
 }
 
 
-// Referências verificadas nas páginas públicas dos anúncios do Mercado Livre em 05/12/2026.
-// Curadoria seletiva: no máximo dois produtos por categoria, sem números estimados.
-const CURATED_BEST_SELLERS = [
-  { url: "https://meli.la/1DPW2jL", sales: "Mais de 100 mil vendidos", rating: "4,8/5" },
-  { url: "https://meli.la/2r75ps6", sales: "Mais de 100 mil vendidos", rating: "4,9/5" },
-  { url: "https://meli.la/1x7LCKa", sales: "Mais de 50 mil vendidos", rating: "4,9/5" },
-  { url: "https://meli.la/13cUePV", sales: "Mais de 50 mil vendidos", rating: "4,6/5" },
-  { url: "https://meli.la/1c5v6az", sales: "Mais de 10 mil vendidos", rating: "4,9/5" },
-  { url: "https://meli.la/1ahqofW", sales: "Mais de 10 mil vendidos", rating: "4,8/5" },
-  { url: "https://meli.la/1Y4sFrP", sales: "Mais de 10 mil vendidos", rating: "4,9/5" },
-  { url: "https://meli.la/1Bwg62w", sales: "Mais de 10 mil vendidos", rating: "4,9/5" },
-  { url: "https://meli.la/2QD1JLY", sales: "Mais de 10 mil vendidos", rating: "4,9/5" },
-  { url: "https://meli.la/2J5UMA9", sales: "Mais de 10 mil vendidos", rating: "4,5/5" },
-  { url: "https://meli.la/32JJ6dr", sales: "Mais de 10 mil vendidos", rating: "4,8/5" }
-];
+// A curadoria usa exclusivamente produtos do catálogo publicado que já possuem vendas informadas.
 
 function parseSalesCount(value) {
   const raw = String(value ?? "").trim().toLowerCase();
@@ -423,15 +408,12 @@ function parseSalesCount(value) {
 }
 
 function getBestSellingCuratedProducts(items) {
-  const fallbackByUrl = new Map(CURATED_BEST_SELLERS.map(reference => [reference.url, reference]));
   const eligible = items
-    .filter(product => normalize(product.platform).includes("mercado livre"))
+    .filter(product => normalize(product.platform).includes("mercado livre") && String(product.salesLabel || "").trim())
     .map(product => {
-      const url = safeHttpsUrl(product.affiliateUrl);
-      const reference = fallbackByUrl.get(url) || {};
-      const salesLabel = product.salesLabel || reference.sales || "";
+      const salesLabel = product.salesLabel;
       const salesCount = parseSalesCount(salesLabel);
-      return { product, reference, salesLabel, salesCount };
+      return { product, salesLabel, salesCount };
     })
     .filter(item => item.salesCount > 50000)
     .sort((a, b) => b.salesCount - a.salesCount);
@@ -460,7 +442,7 @@ function renderCuradoria() {
   grid.replaceChildren();
   if (!catalogReady || !featured.length) return;
 
-  for (const { product, reference } of featured) {
+  for (const { product, salesLabel } of featured) {
     const card = document.createElement("article");
     card.className = "product-card";
     card.dataset.productName = String(product.title || "Produto").slice(0, 180);
@@ -489,7 +471,6 @@ function renderCuradoria() {
     const title = document.createElement("h3");
     title.textContent = String(product.title || "Produto");
     body.append(platform, title);
-    const salesLabel = product.salesLabel || reference.sales || "";
     if (salesLabel) {
       const proof = document.createElement("div");
       proof.className = "curated-proof";
