@@ -433,7 +433,7 @@ function getBestSellingCuratedProducts(items) {
       const salesCount = parseSalesCount(salesLabel);
       return { product, reference, salesLabel, salesCount };
     })
-    .filter(item => item.salesCount >= 10000)
+    .filter(item => item.salesCount > 50000)
     .sort((a, b) => b.salesCount - a.salesCount);
 
   // Mantém no máximo dois destaques por categoria e deixa os maiores
