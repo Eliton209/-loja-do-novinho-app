@@ -340,12 +340,14 @@ function renderProducts() {
 
     body.append(platform, title);
 
-    if (product.salesLabel) {
+    const salesLabel = product.salesLabel ||
+      CURATED_BEST_SELLERS.find(reference => safeHttpsUrl(product.affiliateUrl) === reference.url)?.sales || "";
+    if (salesLabel) {
       const proof = document.createElement("div");
       proof.className = "curated-proof";
       const salesBadge = document.createElement("span");
       salesBadge.className = "curated-sales-badge";
-      salesBadge.textContent = product.salesLabel;
+      salesBadge.textContent = salesLabel;
       proof.append(salesBadge);
       body.append(proof);
     }
