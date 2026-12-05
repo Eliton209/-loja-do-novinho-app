@@ -7,17 +7,12 @@ const IMAGE_URL = SITE + "/api/og-mais-vendidos";
 
 function escapeHtml(value) {
   return String(value ?? "").replace(/[&<>"']/g, character => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
   }[character]));
 }
 
 function replaceOpenGraphTag(html, property, value) {
-  const escapedProperty = property.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const pattern = new RegExp('<meta\\b(?=[^>]*\\bproperty=["\\']' + escapedProperty + '["\\'])[^>]*>', "i");
+  const pattern = new RegExp(`<meta\\\\b(?=[^>]*\\\\bproperty="${property}")[^>]*>`, "i");
   const replacement = '<meta property="' + property + '" content="' + escapeHtml(value) + '">';
   if (pattern.test(html)) return html.replace(pattern, replacement);
   return html.replace(/<\\/head>/i, replacement + "\\n</head>");
@@ -31,7 +26,6 @@ export default function handler(req, res) {
     html = replaceOpenGraphTag(html, "og:description", DESCRIPTION);
     html = replaceOpenGraphTag(html, "og:image", IMAGE_URL);
     html = replaceOpenGraphTag(html, "og:url", SITE + "/mais-vendidos");
-
     res.statusCode = 200;
     res.setHeader("Content-Type", "text/html; charset=utf-8");
     res.setHeader("Cache-Control", "public, s-maxage=300, stale-while-revalidate=600");
