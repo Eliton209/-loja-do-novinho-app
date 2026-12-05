@@ -438,9 +438,16 @@ function renderCuradoria() {
   if (!section || !grid) return;
 
   const featured = getBestSellingCuratedProducts(products);
-  section.hidden = !catalogReady || featured.length === 0;
+  section.hidden = (!catalogReady || featured.length === 0) && location.hash !== "#curadoria-mercado-livre";
   grid.replaceChildren();
-  if (!catalogReady || !featured.length) return;
+  if (!catalogReady) {
+    const loading = document.createElement("div");
+    loading.className = "catalog-state";
+    loading.textContent = "Carregando os produtos mais vendidos…";
+    grid.append(loading);
+    return;
+  }
+  if (!featured.length) return;
 
   for (const { product, salesLabel } of featured) {
     const card = document.createElement("article");
@@ -818,15 +825,8 @@ import("./catalog.js")
     renderProducts();
     renderCuradoria();
 
-    // Link compartilhável: abre a vitrine diretamente na curadoria atual.
-    if (location.hash === "#mais-vendidos") {
-      const curatedSection = document.querySelector("#curadoria-mercado-livre");
-      if (curatedSection && !curatedSection.hidden) {
-        requestAnimationFrame(() => {
-          curatedSection.scrollIntoView({ behavior: "instant", block: "start" });
-        });
-      }
-    }
+    // O navegador já posiciona a tela no ID da curadoria pelo link.
+    // Não executar uma segunda rolagem após carregar o catálogo.
   })
   .catch(error => {
     catalogReady = true;
