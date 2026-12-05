@@ -880,3 +880,14 @@ iframe[src*="vercel.live"] {
   font-size: clamp(9px, 1.8vw, 12px);
   line-height: 1.2;
 }
+
+
+/* Destaque da chamada exclusiva do Mercado Livre */
+.platforms-section .section-heading h2 {
+  color: #efb84e;
+}
+.platforms-section .section-heading p {
+  color: #102b50;
+  font-weight: 800;
+  letter-spacing: .06em;
+}
