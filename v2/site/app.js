@@ -438,7 +438,7 @@ function renderCuradoria() {
   if (!section || !grid) return;
 
   const featured = getBestSellingCuratedProducts(products);
-  section.hidden = (!catalogReady || featured.length === 0) && location.hash !== "#curadoria-mercado-livre";
+  section.hidden = (!catalogReady || featured.length === 0) && location.hash !== "#curadoria-mercado-livre" && location.pathname !== "/mais-vendidos";
   grid.replaceChildren();
   if (!catalogReady) {
     const loading = document.createElement("div");
