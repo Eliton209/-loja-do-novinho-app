@@ -820,3 +820,63 @@ iframe[src*="vercel.live"] {
   border-color:#173f70;
   box-shadow:0 0 0 3px #d8e5f5;
 }
+
+
+/* Vitrines parceiras em destaque logo abaixo do banner principal. */
+.hero-panel .partner-heading {
+  margin: 0 auto 20px;
+  color: #efb84e;
+  font-size: clamp(25px, 4.5vw, 38px);
+  line-height: 1.12;
+  font-weight: 900;
+  letter-spacing: .035em;
+  text-align: center;
+}
+.partner-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  width: 100%;
+  margin: 0 auto 22px;
+}
+.partner-grid .platform-niche {
+  min-width: 0;
+  min-height: 112px;
+  padding: 12px 7px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  text-align: center;
+}
+.partner-grid .category-icon {
+  position: relative;
+  left: auto;
+  top: auto;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  transform: none;
+  border-radius: 12px;
+  font-size: 25px;
+}
+.partner-grid .category-icon svg,
+.partner-grid .category-icon img {
+  max-width: 34px;
+  max-height: 34px;
+}
+.partner-grid .category-text {
+  width: 100%;
+  text-align: center;
+}
+.partner-grid .category-name {
+  font-size: clamp(11px, 2.4vw, 16px);
+  line-height: 1.18;
+  overflow-wrap: anywhere;
+}
+.partner-grid .category-description {
+  margin-top: 3px;
+  font-size: clamp(9px, 1.8vw, 12px);
+  line-height: 1.2;
+}
