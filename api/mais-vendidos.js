@@ -1,38 +1,40 @@
 import { readFileSync } from "node:fs";
-import { loadCuration } from "./_lib/mais-vendidos.js";
 
 const SITE = "https://lojadonovinho.com.br";
 const TITLE = "🏆 Os 4 Achadinhos Mais Vendidos da Semana | Loja do Novinho";
 const DESCRIPTION = "Os campeões de vendas que todo mundo está comprando! Garimpamos os menores preços no Mercado Livre, Shopee, Magalu e Amazon. Toque para ver a lista completa 👇";
 const IMAGE_URL = SITE + "/api/og-mais-vendidos";
 
-function escapeAttribute(value) {
-  return String(value ?? "").replace(/[&<>"']/g, ch => ({
-    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-  }[ch]));
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, character => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  }[character]));
 }
 
-function replaceMeta(html, attribute, value) {
-  const escaped = escapeAttribute(value);
-  const pattern = new RegExp('<meta\\b(?=[^>]*\\b' + attribute + '=["\\'][^"\\']*["\\'])[^>]*>', "i");
-  const tag = '<meta property="' + attribute + '" content="' + escaped + '">';
-  if (pattern.test(html)) return html.replace(pattern, tag);
-  return html.replace(/<\\/head>/i, tag + "\\n</head>");
+function replaceOpenGraphTag(html, property, value) {
+  const escapedProperty = property.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const pattern = new RegExp('<meta\\b(?=[^>]*\\bproperty=["\\']' + escapedProperty + '["\\'])[^>]*>', "i");
+  const replacement = '<meta property="' + property + '" content="' + escapeHtml(value) + '">';
+  if (pattern.test(html)) return html.replace(pattern, replacement);
+  return html.replace(/<\\/head>/i, replacement + "\\n</head>");
 }
 
-export default async function handler(req, res) {
+export default function handler(req, res) {
   try {
     let html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
-    html = html.replace(/<title>[^<]*<\\/title>/i, "<title>" + escapeAttribute(TITLE) + "</title>");
-    html = replaceMeta(html, "og:title", TITLE);
-    html = replaceMeta(html, "og:description", DESCRIPTION);
-    html = replaceMeta(html, "og:image", IMAGE_URL);
-    html = replaceMeta(html, "og:url", SITE + "/mais-vendidos");
+    html = html.replace(/<title\\b[^>]*>[\\s\\S]*?<\\/title>/i, "<title>" + escapeHtml(TITLE) + "</title>");
+    html = replaceOpenGraphTag(html, "og:title", TITLE);
+    html = replaceOpenGraphTag(html, "og:description", DESCRIPTION);
+    html = replaceOpenGraphTag(html, "og:image", IMAGE_URL);
+    html = replaceOpenGraphTag(html, "og:url", SITE + "/mais-vendidos");
 
     res.statusCode = 200;
     res.setHeader("Content-Type", "text/html; charset=utf-8");
     res.setHeader("Cache-Control", "public, s-maxage=300, stale-while-revalidate=600");
-    res.setHeader("Vary", "Accept-Encoding");
     return res.end(html);
   } catch (error) {
     console.error("Falha ao preparar HTML de /mais-vendidos:", error);
