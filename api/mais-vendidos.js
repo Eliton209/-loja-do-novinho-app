@@ -14,10 +14,11 @@ async function getProductImage(featured) {
     const image = item?.product?.imageUrl;
     if (!image) continue;
     try {
-      const response = await fetch(image, { method: "HEAD", redirect: "follow" });
+      const response = await fetch(image, { redirect: "follow" });
       const type = (response.headers.get("content-type") || "").split(";")[0].trim().toLowerCase();
-      const size = Number(response.headers.get("content-length") || 0);
-      if (response.ok && ["image/jpeg", "image/png"].includes(type) && size > 0 && size < 300 * 1024) {
+      if (!response.ok || !["image/jpeg", "image/png"].includes(type)) continue;
+      const bytes = await response.arrayBuffer();
+      if (bytes.byteLength > 0 && bytes.byteLength < 300 * 1024) {
         return { url: response.url || image, type };
       }
     } catch (error) {
