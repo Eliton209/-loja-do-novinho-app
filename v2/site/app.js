@@ -478,15 +478,8 @@ function renderCuradoria() {
     const title = document.createElement("h3");
     title.textContent = String(product.title || "Produto");
     body.append(platform, title);
-    if (salesLabel) {
-      const proof = document.createElement("div");
-      proof.className = "curated-proof";
-      const salesBadge = document.createElement("span");
-      salesBadge.className = "curated-sales-badge";
-      salesBadge.textContent = salesLabel;
-      proof.append(salesBadge);
-      body.append(proof);
-    }
+    // A quantidade de vendas será exibida no espaço antes ocupado pelo botão.
+
 
     const numericPrice = getProductPrice(product);
     const price = Number.isFinite(numericPrice)
@@ -505,14 +498,11 @@ function renderCuradoria() {
 
     const affiliateUrl = safeHttpsUrl(product.affiliateUrl);
     makeProductCardClickable(card, affiliateUrl);
-    if (affiliateUrl) {
-      const link = document.createElement("a");
-      link.className = "buy";
-      link.href = affiliateUrl;
-      link.target = "_blank";
-      link.rel = "sponsored nofollow noopener";
-      link.textContent = "Ver oferta";
-      body.append(link);
+    if (affiliateUrl && salesLabel) {
+      const salesCallout = document.createElement("div");
+      salesCallout.className = "curated-sales-callout";
+      salesCallout.textContent = salesLabel;
+      body.append(salesCallout);
     }
     card.append(body);
     grid.append(card);
