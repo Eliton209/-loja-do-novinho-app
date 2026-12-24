@@ -449,3 +449,46 @@ a { color: inherit; text-decoration: none; }
 .niche-view[hidden] { display: none !important; }
 .category-grid[hidden],
 #categories-heading[hidden] { display: none !important; }
+
+
+/* Ajuste moderado: ampliar a apresentação dos produtos dentro de todos os nichos.
+   CSS בלבד — mantém grade, ordem, links e comportamento existente. */
+.niche-view .product-grid {
+  gap: 14px;
+}
+.niche-view .product-card > img,
+.niche-view .product-placeholder {
+  aspect-ratio: 1 / 1;
+}
+.niche-view .product-card > img {
+  padding: 8px;
+}
+.niche-view .product-body {
+  padding: 14px;
+}
+.niche-view .product-card h3 {
+  font-size: 1.04rem;
+  line-height: 1.38;
+}
+.niche-view .product-card .price {
+  font-size: 1.16rem;
+}
+.niche-view .product-card .buy {
+  min-height: 44px;
+  align-items: center;
+}
+@media (max-width: 520px) {
+  .niche-view {
+    padding-top: 4px;
+  }
+  .niche-heading {
+    margin-bottom: 18px;
+    padding: 0 2px;
+  }
+  .niche-view .product-grid {
+    gap: 12px;
+  }
+  .niche-view .product-body {
+    padding: 12px;
+  }
+}
