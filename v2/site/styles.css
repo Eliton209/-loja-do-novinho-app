@@ -1194,3 +1194,77 @@ iframe[src*="vercel.live"] {
     font-size: 1.16rem;
   }
 }
+
+
+/* Correção direta na loja oficial: ampliar de forma perceptível título,
+   preço, descrição e botão dos produtos em todos os nichos. */
+body.category-open #category-view .product-card {
+  width: 100%;
+  max-width: 100%;
+}
+body.category-open #category-view .product-card > img,
+body.category-open #category-view .product-placeholder {
+  aspect-ratio: 16 / 9;
+}
+body.category-open #category-view .product-body {
+  padding: 24px;
+  gap: 4px;
+}
+body.category-open #category-view .product-card .platform {
+  font-size: 1rem;
+  margin-bottom: 10px;
+}
+body.category-open #category-view .product-card h3 {
+  font-size: clamp(1.35rem, 3.2vw, 1.65rem);
+  line-height: 1.38;
+  margin-bottom: 12px;
+}
+body.category-open #category-view .product-card .price {
+  font-size: clamp(1.35rem, 3vw, 1.55rem);
+  line-height: 1.3;
+  margin-bottom: 14px;
+}
+body.category-open #category-view .product-card .desc {
+  font-size: clamp(1.22rem, 2.8vw, 1.38rem);
+  line-height: 1.65;
+  margin-bottom: 22px;
+  color: #52657b;
+}
+body.category-open #category-view .product-card .buy {
+  min-height: 74px;
+  padding: 18px 26px;
+  font-size: clamp(1.25rem, 2.8vw, 1.4rem);
+  font-weight: 900;
+  letter-spacing: .01em;
+}
+body.category-open #category-product-controls button {
+  min-height: 58px;
+  padding: 0 24px;
+  font-size: 1.05rem;
+  font-weight: 900;
+}
+@media (max-width: 600px) {
+  body.category-open #category-view .product-body {
+    padding: 20px 18px 22px;
+  }
+  body.category-open #category-view .product-card h3 {
+    font-size: 1.42rem;
+    line-height: 1.4;
+  }
+  body.category-open #category-view .product-card .price {
+    font-size: 1.42rem;
+  }
+  body.category-open #category-view .product-card .desc {
+    font-size: 1.28rem;
+    line-height: 1.62;
+  }
+  body.category-open #category-view .product-card .buy {
+    min-height: 76px;
+    font-size: 1.32rem;
+  }
+  body.category-open #category-product-controls button {
+    min-height: 58px;
+    padding: 0 18px;
+    font-size: 1rem;
+  }
+}
