@@ -938,3 +938,134 @@ iframe[src*="vercel.live"] {
   font-weight: 900;
   text-align: center;
 }
+
+
+/* Melhoria visual dos nichos no celular — CSS somente.
+   Mantém o carrossel horizontal manual, os controles e toda a lógica existente. */
+body.category-open main {
+  min-height: 100vh;
+  padding: 0 0 24px;
+}
+body.category-open .category-view {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0 0 24px;
+}
+body.category-open .category-back {
+  min-height: 42px;
+  margin: 12px 14px 10px;
+  padding: 0 17px;
+  font-size: 14px;
+}
+body.category-open .category-view .section-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 14px;
+  padding: 18px 18px 16px;
+  border-radius: 0 0 20px 20px;
+  color: #fff;
+  background: linear-gradient(135deg, #164f9f 0%, #0d2a55 100%);
+  box-shadow: 0 5px 16px #102e5320;
+}
+body.category-open .category-view .section-heading h2 {
+  min-width: 0;
+  margin: 0;
+  color: #fff;
+  font-size: clamp(28px, 7.5vw, 42px);
+  line-height: 1.08;
+  letter-spacing: -.035em;
+}
+body.category-open .category-view .result-count {
+  flex: 0 0 auto;
+  color: #eef4ff;
+  font-size: clamp(13px, 3.5vw, 16px);
+  white-space: nowrap;
+}
+body.category-open .category-quick-actions {
+  margin: 0 14px 12px;
+}
+body.category-open .quick-filter-button {
+  min-height: 52px;
+  padding: 0 20px;
+  font-size: 16px;
+}
+body.category-open .quick-filter-button span {
+  font-size: 21px;
+}
+body.category-open .category-view .product-controls {
+  margin: 0 14px 8px;
+}
+body.category-open .category-view .product-grid {
+  width: 100%;
+  max-width: 100%;
+  gap: 14px;
+  padding: 4px 14px 18px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+}
+body.category-open .category-view .product-grid .product-card {
+  flex: 0 0 min(88vw, 440px);
+  width: min(88vw, 440px);
+  border-radius: 20px;
+  scroll-snap-align: start;
+}
+body.category-open .category-view .product-card > img,
+body.category-open .category-view .product-placeholder {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+}
+body.category-open .category-view .product-card > img {
+  padding: 10px;
+  object-fit: contain;
+}
+body.category-open .category-view .product-body {
+  padding: 16px 17px 18px;
+}
+body.category-open .category-view .product-card .platform {
+  font-size: .82rem;
+}
+body.category-open .category-view .product-card h3 {
+  font-size: 1.08rem;
+  line-height: 1.32;
+}
+body.category-open .category-view .product-card .price {
+  font-size: 1.24rem;
+}
+body.category-open .category-view .product-card .desc {
+  font-size: .96rem;
+  line-height: 1.48;
+}
+body.category-open .category-view .product-card .buy {
+  min-height: 50px;
+  align-items: center;
+  font-size: 1rem;
+}
+@media (min-width: 700px) {
+  body.category-open .category-view .product-grid .product-card {
+    flex-basis: min(62vw, 480px);
+    width: min(62vw, 480px);
+  }
+}
+@media (max-width: 520px) {
+  body.category-open main {
+    padding-bottom: 16px;
+  }
+  body.category-open .category-view .section-heading {
+    padding: 17px 15px 15px;
+  }
+  body.category-open .category-view .product-grid {
+    padding-right: 12px;
+    padding-left: 12px;
+  }
+  body.category-open .category-view .product-grid .product-card {
+    flex-basis: 88vw;
+    width: 88vw;
+  }
+}
