@@ -1030,3 +1030,60 @@ iframe[src*="vercel.live"] {
     padding: 16px;
   }
 }
+
+
+/* Refinamento de leitura e orientação: descrições e comandos mais visíveis
+   somente dentro dos nichos, sem alterar ações ou comportamento. */
+.category-view .product-card .desc {
+  font-size: 1.08rem;
+  line-height: 1.62;
+}
+.category-view .product-card .buy {
+  min-height: 58px;
+  padding: 14px 20px;
+  font-size: 1.08rem;
+  letter-spacing: .01em;
+}
+.category-view .product-controls {
+  gap: 12px;
+}
+.category-view .product-advance {
+  min-height: 50px;
+  padding: 0 22px;
+  font-size: 16px;
+  font-weight: 900;
+}
+.category-view .category-quick-actions .quick-filter-button {
+  min-height: 52px;
+  padding: 0 22px;
+  gap: 11px;
+  font-size: 16px;
+  font-weight: 900;
+}
+.category-view .category-quick-actions .quick-filter-button span {
+  font-size: 21px;
+}
+@media (max-width: 600px) {
+  .category-view .product-card .desc {
+    font-size: 1.05rem;
+    line-height: 1.58;
+  }
+  .category-view .product-card .buy {
+    min-height: 60px;
+    padding: 15px 18px;
+    font-size: 1.12rem;
+  }
+  .category-view .product-controls {
+    gap: 10px;
+  }
+  .category-view .product-advance {
+    min-height: 52px;
+    padding: 0 19px;
+    font-size: 16px;
+  }
+  .category-view .category-quick-actions .quick-filter-button {
+    min-height: 52px;
+    padding: 0 19px;
+    font-size: 15px;
+  }
+}
