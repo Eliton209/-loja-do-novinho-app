@@ -1169,3 +1169,28 @@ iframe[src*="vercel.live"] {
     font-size: 15px;
   }
 }
+
+
+/* Ajuste final autorizado: leitura maior das descrições e CTA nos nichos.
+   Mantém imagens, navegação, links e lógica do catálogo inalterados. */
+#category-view .product-card .desc {
+  font-size: 1.15rem;
+  line-height: 1.62;
+}
+#category-view .product-card .buy {
+  min-height: 64px;
+  padding: 16px 22px;
+  font-size: 1.16rem;
+  font-weight: 900;
+}
+@media (max-width: 600px) {
+  #category-view .product-card .desc {
+    font-size: 1.12rem;
+    line-height: 1.6;
+  }
+  #category-view .product-card .buy {
+    min-height: 66px;
+    padding: 16px 20px;
+    font-size: 1.16rem;
+  }
+}
