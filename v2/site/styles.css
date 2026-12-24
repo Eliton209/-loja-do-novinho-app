@@ -1104,3 +1104,68 @@ iframe[src*="vercel.live"] {
     font-size: 13px;
   }
 }
+
+
+/* Correção dos seletores: category-view é um ID no HTML, não uma classe.
+   Aplica os ajustes de leitura e navegação especificamente à tela de nicho. */
+#category-view .product-card .desc {
+  font-size: 1.08rem;
+  line-height: 1.62;
+}
+#category-view .product-card .buy {
+  min-height: 60px;
+  padding: 15px 20px;
+  font-size: 1.12rem;
+  font-weight: 900;
+}
+#category-product-controls {
+  gap: 12px;
+}
+#category-product-controls button {
+  min-height: 52px;
+  padding: 0 20px;
+  font-size: 16px;
+  font-weight: 900;
+}
+#category-product-controls::before {
+  content: "Deslize para a esquerda para ver o próximo produto";
+  margin-right: auto;
+  max-width: 48%;
+  color: #435873;
+  font-size: 14px;
+  line-height: 1.35;
+  font-weight: 800;
+}
+#category-quick-actions #quick-phones-filter,
+#quick-phones-filter {
+  min-height: 54px;
+  padding: 0 22px;
+  font-size: 16px;
+  font-weight: 900;
+}
+@media (max-width: 600px) {
+  #category-view .product-card .desc {
+    font-size: 1.05rem;
+    line-height: 1.58;
+  }
+  #category-view .product-card .buy {
+    min-height: 60px;
+    font-size: 1.12rem;
+  }
+  #category-product-controls {
+    gap: 10px;
+  }
+  #category-product-controls button {
+    min-height: 54px;
+    padding: 0 18px;
+    font-size: 16px;
+  }
+  #category-product-controls::before {
+    font-size: 13px;
+  }
+  #quick-phones-filter {
+    min-height: 54px;
+    padding: 0 18px;
+    font-size: 15px;
+  }
+}
