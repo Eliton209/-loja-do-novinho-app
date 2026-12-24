@@ -515,6 +515,10 @@ function renderCuradoria() {
 }
 
 function closeCategoryView() {
+  // Se o nicho foi aberto por um link compartilhado, limpa o endereço ao voltar.
+  if (location.hash.startsWith("#nicho=")) {
+    history.replaceState(history.state, "", location.pathname + location.search);
+  }
   activeCategory = "";
   activeSearch = "";
   activeQuickFilter = "";
