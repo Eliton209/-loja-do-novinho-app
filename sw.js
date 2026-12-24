@@ -1,5 +1,5 @@
 const CACHE_PREFIX = "ldn-vitrine-";
-const CACHE_NAME = `${CACHE_PREFIX}v17`;
+const CACHE_NAME = `${CACHE_PREFIX}v18`;
 const APP_FILES = [
   "/",
   "/index.html",
