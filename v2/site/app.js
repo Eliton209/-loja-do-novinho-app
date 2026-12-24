@@ -123,6 +123,10 @@ function normalize(value) {
     .trim();
 }
 
+function categorySlug(category) {
+  return normalize(category).replace(/\s+/g, "-");
+}
+
 function categoryTokens(value) {
   return normalize(value).split(" ").filter(token => token && !["e", "de", "da", "do", "das", "dos"].includes(token));
 }
@@ -526,14 +530,14 @@ function closeCategoryView() {
   });
 }
 
-function registerCategoryHistory() {
-  if (!history.state?.ldnCategoryOpen) {
-    history.pushState({ ldnCategoryOpen: true }, "", "#nicho");
-  }
+function registerCategoryHistory(category) {
+  const hash = "#nicho=" + categorySlug(category);
+  if (history.state?.ldnCategoryOpen && location.hash === hash) return;
+  history.pushState({ ldnCategoryOpen: true, ldnCategory: categorySlug(category) }, "", hash);
 }
 
-function setActiveCategory(category) {
-  registerCategoryHistory();
+function setActiveCategory(category, { updateHistory = true } = {}) {
+  if (updateHistory) registerCategoryHistory(category);
   document.body.classList.remove("returned-to-categories");
   activeCategory = category;
   trackStoreEvent("niche_open", isStandaloneApp ? "app" : METRICS_SOURCE, { niche: category });
@@ -628,7 +632,7 @@ searchForm.addEventListener("submit", event => {
     } else if (categoryCounts.length) {
       activeCategory = categoryCounts[0].name;
     }
-    if (activeCategory) registerCategoryHistory();
+    if (activeCategory) registerCategoryHistory(activeCategory);
   }
 
   categoryList.querySelectorAll("button").forEach(button => {
@@ -806,6 +810,14 @@ installButton.addEventListener("click", async () => {
 
 renderCategories();
 renderProducts();
+
+// Permite compartilhar um endereço que abre diretamente um nicho específico.
+// O hash não exige nova rota no servidor e mantém a página principal intacta.
+const initialCategorySlug = location.hash.startsWith("#nicho=")
+  ? decodeURIComponent(location.hash.slice("#nicho=".length))
+  : "";
+const initialCategory = categories.find(category => categorySlug(category.name) === initialCategorySlug);
+if (initialCategory) setActiveCategory(initialCategory.name, { updateHistory: false });
 
 import("./catalog.js")
   .then(({ loadPublishedProducts }) => loadPublishedProducts())
