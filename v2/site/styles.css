@@ -938,3 +938,95 @@ iframe[src*="vercel.live"] {
   font-weight: 900;
   text-align: center;
 }
+
+
+/* Ajuste exclusivo dos cards dentro dos nichos: um produto por tela.
+   Mantém a navegação horizontal, os botões e todas as funções existentes. */
+.category-view {
+  scroll-margin-top: 10px;
+}
+.category-view .category-back {
+  min-height: 42px;
+  margin-bottom: 12px;
+}
+.category-view .section-heading {
+  margin-bottom: 14px;
+}
+.category-view .section-heading h2 {
+  font-size: clamp(23px, 4vw, 34px);
+  line-height: 1.16;
+}
+.category-view .product-controls {
+  margin-bottom: 12px;
+}
+.category-view .product-grid {
+  gap: 14px;
+  padding: 4px 2px 16px;
+}
+.category-view .product-grid .product-card {
+  flex: 0 0 100%;
+  width: 100%;
+  max-width: 100%;
+  scroll-snap-align: start;
+}
+.category-view .product-card > img,
+.category-view .product-placeholder {
+  aspect-ratio: 16 / 9;
+}
+.category-view .product-card > img {
+  padding: 12px;
+}
+.category-view .product-body {
+  padding: 18px;
+}
+.category-view .product-card h3 {
+  font-size: clamp(1.05rem, 2.6vw, 1.25rem);
+  line-height: 1.38;
+}
+.category-view .product-card .price {
+  font-size: 1.22rem;
+}
+.category-view .product-card .desc {
+  font-size: .95rem;
+}
+.category-view .product-card .buy {
+  min-height: 48px;
+  align-items: center;
+}
+@media (max-width: 600px) {
+  body.category-open main {
+    padding-top: 14px;
+  }
+  .category-view {
+    width: calc(100% - 24px);
+  }
+  .category-view .category-back {
+    min-height: 40px;
+    margin-bottom: 10px;
+    padding: 0 15px;
+    font-size: 14px;
+  }
+  .category-view .section-heading {
+    margin-bottom: 12px;
+  }
+  .category-view .section-heading h2 {
+    font-size: clamp(22px, 6vw, 29px);
+  }
+  .category-view .product-controls {
+    margin-bottom: 10px;
+  }
+  .category-view .product-grid {
+    gap: 12px;
+  }
+  .category-view .product-grid .product-card {
+    flex-basis: 100%;
+    width: 100%;
+  }
+  .category-view .product-card > img,
+  .category-view .product-placeholder {
+    aspect-ratio: 16 / 9;
+  }
+  .category-view .product-body {
+    padding: 16px;
+  }
+}
